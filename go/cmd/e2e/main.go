@@ -12,7 +12,8 @@
 // Uso, desde la carpeta go/ con el compose levantado:
 //
 //	go run ./cmd/e2e
-//	go run ./cmd/e2e -caida nodo3      apaga nodo3 durante el entrenamiento
+//	go run ./cmd/e2e -caida nodo3      apaga nodo3 a mitad del entrenamiento (usa 400 árboles
+//	                                   para que el entrenamiento dure lo suficiente)
 package main
 
 import (
@@ -76,6 +77,16 @@ func main() {
 	compose := flag.String("compose", "../docker-compose.yml", "archivo de Docker Compose para leer logs")
 	conDocker := flag.Bool("docker", true, "juntar logs de cada contenedor con docker compose")
 	flag.Parse()
+	// Con 40 árboles el entrenamiento dura menos de un segundo y el nodo
+	// alcanza a terminar antes de que Docker lo apague. Para la prueba de
+	// caída se usan 400 árboles, salvo que se indique otro valor.
+	if *caida != "" {
+		dado := false
+		flag.Visit(func(f *flag.Flag) { dado = dado || f.Name == "arboles" })
+		if !dado {
+			*arboles = 400
+		}
+	}
 
 	p := &prueba{
 		api: strings.TrimRight(*apiURL, "/"), ui: strings.TrimRight(*uiURL, "/"),
@@ -200,6 +211,7 @@ func main() {
 	nodosVistos := map[string]bool{}
 	estadoFin := ""
 	var detenerUna sync.Once
+	apagado := make(chan struct{})
 	limite := time.After(15 * time.Minute)
 seguir:
 	for {
@@ -220,8 +232,12 @@ seguir:
 			}
 			if tipo == "progreso" && *caida != "" {
 				detenerUna.Do(func() {
-					fmt.Printf("    deteniendo %s durante el entrenamiento...\n", *caida)
-					go p.docker(*compose, "stop", *caida)
+					// kill corta el proceso al instante; stop espera hasta 10 s.
+					fmt.Printf("    apagando %s durante el entrenamiento...\n", *caida)
+					go func() {
+						p.docker(*compose, "kill", *caida)
+						close(apagado)
+					}()
 				})
 			}
 			if tipo == "entrenamiento_fin" {
@@ -272,7 +288,12 @@ seguir:
 		p.agregar(paso{Nombre: "Tolerancia a la caída de " + *caida, Componente: "api → nodos",
 			OK:      porTipo["nodo_caido"] > 0 || ent.Reasignados > 0,
 			Detalle: fmt.Sprintf("%d eventos nodo_caido, %d árboles reasignados", porTipo["nodo_caido"], ent.Reasignados)})
+		select {
+		case <-apagado:
+		case <-time.After(30 * time.Second):
+		}
 		p.docker(*compose, "start", *caida)
+		fmt.Printf("    %s encendido de nuevo\n", *caida)
 	}
 
 	// 11. Impacto social calculado con el nuevo modelo.
