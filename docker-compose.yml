@@ -1,6 +1,7 @@
-# EduForest PC4: API + 4 nodos + MongoDB + Redis. Swagger: http://localhost:8080/swagger/ (admin/admin123)
+# EduForest TB2: interfaz web + API + 4 nodos + MongoDB + Redis.
+#   Interfaz: http://localhost:3000 (admin/admin123)   Swagger: http://localhost:8080/swagger/
 #   docker compose up --build -d                    levanta todo
-#   docker compose logs -f api nodo1                sigue los logs
+#   docker compose logs -f ui api nodo1             sigue los logs
 #   docker compose stop nodo3                       simula la caída de un nodo
 #   docker compose --profile bench run --rm bench   benchmark sharding vs replicado
 name: eduforest
@@ -8,7 +9,7 @@ name: eduforest
 x-eduforest: &eduforest
   build:
     context: ./go
-  image: eduforest:pc4
+  image: eduforest:tb2
 
 x-nodo: &nodo
   <<: *eduforest
@@ -82,6 +83,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto}
       ADMIN_USER: ${ADMIN_USER:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      # Orígenes que pueden llamar a la API desde un navegador (CORS y WebSocket).
+      CORS_ORIGIN: http://localhost:3000,http://localhost:5173
     volumes:
       - ./data/siagie:/data/siagie:ro
       - ./models:/models
@@ -92,7 +95,22 @@ services:
       nodo2: { condition: service_started }
       nodo3: { condition: service_started }
       nodo4: { condition: service_started }
-    networks: [cluster, datos]
+    networks: [web, cluster, datos]
+
+  # Interfaz web: sirve la SPA de React y reenvía /api, /ws y /swagger a la API.
+  ui:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    image: eduforest-ui:tb2
+    container_name: eduforest-ui
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    environment:
+      WEB_ADDR: ":3000"
+      API_URL: http://api:8080
+    depends_on: [api]
+    networks: [web]
 
   bench:
     <<: *eduforest
@@ -106,8 +124,10 @@ services:
     depends_on: [nodo1, nodo2, nodo3, nodo4]
     networks: [cluster]
 
-# Dos redes: los nodos solo ven a la API; las bases de datos solo ven a la API.
+# Tres redes: la interfaz solo ve a la API, los nodos solo ven a la API
+# y las bases de datos solo ven a la API.
 networks:
+  web:
   cluster:
   datos:
 

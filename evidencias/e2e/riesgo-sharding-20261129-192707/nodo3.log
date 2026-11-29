@@ -1,0 +1,3 @@
+2026/11/29 19:27:08 [nodo3] fragmento riesgo-sharding-20261129-192707-s2 cargado: 193301 filas
+2026/11/29 19:27:08 [nodo3] entrenando 100 árboles del modelo riesgo-sharding-20261129-192707 sobre 193301 filas
+2026/11/29 19:27:15 [nodo3] nodo ML escuchando en [::]:9100 con 4 workers

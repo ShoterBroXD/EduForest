@@ -1,0 +1,9 @@
+api:peticiones
+cluster:estado
+colegio:riesgo:riesgo-sharding-20261129-190636:1147537
+impacto:riesgo
+pred:riesgo-sharding-20261129-190636:2e91eddada441b5e
+ranking:riesgo:riesgo-sharding-20261129-190636:10
+ranking:riesgo:riesgo-sharding-20261129-190636:20
+ranking:riesgo:riesgo-sharding-20261129-190636:50
+ranking:riesgo:riesgo-sharding-20261129-190636:7

@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    participant N as Navegador (SPA)
+    participant U as ui (Go)
+    participant A as API coordinador
+    participant R as Redis
+    participant K as nodo1..nodo4
+    N->>U: POST /api/predicciones con JWT
+    U->>A: reenvía con X-Request-ID
+    A->>R: GET pred:modelo:hash
+    alt ya está en Redis
+        R-->>A: respuesta guardada
+        A-->>N: fuente cache
+    else no está
+        par a cada nodo
+            A->>K: PREDICT con X-Request-ID
+            K-->>A: RESULT votos de sus árboles
+        end
+        A->>A: suma votos y elige la clase
+        A->>R: SET con vencimiento
+        A-->>N: fuente cluster
+    end

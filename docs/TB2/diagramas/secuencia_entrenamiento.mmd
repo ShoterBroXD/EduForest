@@ -1,0 +1,28 @@
+sequenceDiagram
+    autonumber
+    participant N as Navegador (SPA)
+    participant U as ui (Go)
+    participant A as API coordinador
+    participant M as MongoDB
+    participant R as Redis
+    participant K as nodo1..nodo4
+    N->>U: POST /api/entrenamientos con JWT
+    U->>A: reenvía con X-Request-ID
+    A->>A: valida token y rol admin
+    A->>M: guarda entrenamiento en_curso
+    A-->>N: 202 con el id del entrenamiento
+    par a cada nodo, en su goroutine
+        A->>K: LOAD fragmento discretizado
+        K-->>A: RESULT carga lista
+        A->>K: TRAIN árboles con semillas
+        loop por cada árbol terminado
+            K-->>A: PROGRESS número de árbol
+            A-->>N: evento progreso por WebSocket
+        end
+        K-->>A: RESULT árboles e importancia
+    end
+    Note over A,K: si un nodo no responde, sus árboles pasan a otro nodo
+    A->>A: une el bosque y evalúa con 2024
+    A->>M: métricas, colegios y logs
+    A->>R: ranking e impacto precalculados
+    A-->>N: entrenamiento_fin por WebSocket

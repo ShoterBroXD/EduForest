@@ -1,0 +1,16 @@
+2026/11/29 19:06:36 [api] GET /api/cluster 401 0.1ms id=381a803c8a5a
+2026/11/29 19:06:36 [api] POST /api/auth/login 200 17.7ms id=8aa39988ff04
+2026/11/29 19:06:36 [api] GET /api/cluster 200 0.8ms id=846126cdfb7f
+2026/11/29 19:06:36 [ws] admin conectado
+2026/11/29 19:06:36 [entrenamiento] riesgo-sharding-20261129-190636 iniciado por admin (40 árboles, modo sharding, petición id=c08d495f56ee)
+2026/11/29 19:06:36 [api] POST /api/entrenamientos 202 7.5ms id=c08d495f56ee
+2026/11/29 19:06:39 [entrenamiento] riesgo-sharding-20261129-190636 completado en 0.3 s: F1 macro 0.500, exactitud balanceada 0.605, 48013 colegios
+2026/11/29 19:06:39 [api] GET /api/entrenamientos/riesgo-sharding-20261129-190636 200 0.7ms id=56c9383ae1ca
+2026/11/29 19:06:39 [api] GET /api/impacto 200 0.1ms id=9ba977347af5
+2026/11/29 19:06:39 [api] GET /api/variables 200 20.2ms id=933b7f2f2a2c
+2026/11/29 19:06:39 [api] POST /api/predicciones 200 2.6ms id=7eccef0901c5
+2026/11/29 19:06:39 [api] POST /api/predicciones 200 0.2ms id=144afd0294e7
+2026/11/29 19:06:39 [api] GET /api/colegios 200 1.3ms id=da602767b7ec
+2026/11/29 19:06:39 [api] GET /api/colegios 200 0.2ms id=62f6ebed7387
+2026/11/29 19:06:39 [api] GET /api/colegios/1147537 200 2.4ms id=a282a5b20282
+2026/11/29 19:06:39 [api] GET /api/logs 200 4.0ms id=42dee6455c65

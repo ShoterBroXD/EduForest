@@ -1,0 +1,4 @@
+2026/11/29 19:27:07 [web] GET / 0.3ms
+2026/11/29 19:27:07 [web] GET /api/salud 3.8ms id=01e5cf9eba61
+2026/11/29 19:27:15 [web] POST /api/predicciones 2.3ms id=20083c890dae
+2026/11/29 19:27:15 [web] POST /api/predicciones 0.7ms id=94d68f087e34

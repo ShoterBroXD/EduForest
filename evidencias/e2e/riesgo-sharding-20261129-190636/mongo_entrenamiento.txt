@@ -1,0 +1,249 @@
+{
+  _id: 'riesgo-sharding-20261129-190636',
+  objetivo: 'riesgo',
+  modo: 'sharding',
+  estado: 'completado',
+  usuario: 'admin',
+  arboles: 40,
+  profundidad: 14,
+  balance: 0.5,
+  nodos: [
+    'nodo1:9100',
+    'nodo2:9100',
+    'nodo3:9100',
+    'nodo4:9100'
+  ],
+  filas_entrenamiento: 773206,
+  filas_prueba: 248213,
+  carga_ms: 112.05,
+  entrenamiento_ms: 165.295,
+  total_ms: 277.351,
+  arboles_reasignados: 0,
+  metricas: {
+    clases: [
+      'Riesgo bajo',
+      'Riesgo medio',
+      'Riesgo alto'
+    ],
+    exactitud: 0.8399560055275106,
+    exactitud_balanceada: 0.605020662597643,
+    f1_macro: 0.5004298056955913,
+    precision: [
+      0.9587461839859619,
+      0.24491587417702998,
+      0.18402238110040411
+    ],
+    recall: [
+      0.8674493360069945,
+      0.5288681778690467,
+      0.4187444739168877
+    ],
+    f1: [
+      0.9108156619517609,
+      0.33479163020924474,
+      0.255682124925768
+    ]
+  },
+  reportes: [
+    {
+      nodo: 'nodo1:9100',
+      filas: 193302,
+      arboles: 10,
+      bytesenviados: Long('4127171'),
+      bytesrecibidos: Long('615135'),
+      cargams: 38.529,
+      entrenamientoms: 160.296,
+      computoms: 134.322,
+      workers: 4,
+      fallo: ''
+    },
+    {
+      nodo: 'nodo2:9100',
+      filas: 193302,
+      arboles: 10,
+      bytesenviados: Long('4127171'),
+      bytesrecibidos: Long('619831'),
+      cargams: 38.121,
+      entrenamientoms: 154.192,
+      computoms: 130.688,
+      workers: 4,
+      fallo: ''
+    },
+    {
+      nodo: 'nodo3:9100',
+      filas: 193301,
+      arboles: 10,
+      bytesenviados: Long('4127172'),
+      bytesrecibidos: Long('642404'),
+      cargams: 38.362,
+      entrenamientoms: 162.572,
+      computoms: 132.94,
+      workers: 4,
+      fallo: ''
+    },
+    {
+      nodo: 'nodo4:9100',
+      filas: 193301,
+      arboles: 10,
+      bytesenviados: Long('4127172'),
+      bytesrecibidos: Long('613811'),
+      cargams: 39.054,
+      entrenamientoms: 165.247,
+      computoms: 142.696,
+      workers: 4,
+      fallo: ''
+    }
+  ],
+  impacto: {
+    objetivo: 'riesgo',
+    modelo_id: 'riesgo-sharding-20261129-190636',
+    clase_alta: 'Riesgo alto',
+    colegios: 48013,
+    alumnos: 6361053,
+    alumnos_alta_predichos: 130813,
+    alumnos_alta_reales: 72562,
+    colegios_con_alta: 7253,
+    por_gestion: [
+      {
+        grupo: 'Pública de gestión directa',
+        colegios: 34397,
+        alumnos: 4453000,
+        alumnos_alta_predichos: 127272,
+        alumnos_alta_reales: 61857
+      },
+      {
+        grupo: 'Privada',
+        colegios: 12831,
+        alumnos: 1665208,
+        alumnos_alta_predichos: 2018,
+        alumnos_alta_reales: 9317
+      },
+      {
+        grupo: 'Pública de gestión privada',
+        colegios: 785,
+        alumnos: 242845,
+        alumnos_alta_predichos: 1523,
+        alumnos_alta_reales: 1388
+      }
+    ],
+    por_nivel: [
+      {
+        grupo: 'Primaria',
+        colegios: 32718,
+        alumnos: 3526356,
+        alumnos_alta_predichos: 6740,
+        alumnos_alta_reales: 16165
+      },
+      {
+        grupo: 'Secundaria',
+        colegios: 15295,
+        alumnos: 2834697,
+        alumnos_alta_predichos: 124073,
+        alumnos_alta_reales: 56397
+      }
+    ],
+    curva: [
+      {
+        pct_colegios: 1,
+        colegios: 481,
+        pct_modelo: 25.8,
+        pct_azar: 1,
+        pct_por_tamano: 7.7
+      },
+      {
+        pct_colegios: 2,
+        colegios: 961,
+        pct_modelo: 35,
+        pct_azar: 2,
+        pct_por_tamano: 10.8
+      },
+      {
+        pct_colegios: 5,
+        colegios: 2401,
+        pct_modelo: 52,
+        pct_azar: 5,
+        pct_por_tamano: 18.5
+      },
+      {
+        pct_colegios: 10,
+        colegios: 4802,
+        pct_modelo: 66.9,
+        pct_azar: 10,
+        pct_por_tamano: 32.7
+      },
+      {
+        pct_colegios: 15,
+        colegios: 7202,
+        pct_modelo: 74.7,
+        pct_azar: 15,
+        pct_por_tamano: 44.2
+      },
+      {
+        pct_colegios: 20,
+        colegios: 9603,
+        pct_modelo: 81.2,
+        pct_azar: 20,
+        pct_por_tamano: 52.3
+      },
+      {
+        pct_colegios: 30,
+        colegios: 14404,
+        pct_modelo: 87.9,
+        pct_azar: 30,
+        pct_por_tamano: 63.7
+      },
+      {
+        pct_colegios: 40,
+        colegios: 19206,
+        pct_modelo: 91.7,
+        pct_azar: 40,
+        pct_por_tamano: 74.8
+      },
+      {
+        pct_colegios: 50,
+        colegios: 24007,
+        pct_modelo: 94,
+        pct_azar: 50,
+        pct_por_tamano: 84
+      },
+      {
+        pct_colegios: 60,
+        colegios: 28808,
+        pct_modelo: 95.5,
+        pct_azar: 60,
+        pct_por_tamano: 91.4
+      },
+      {
+        pct_colegios: 70,
+        colegios: 33610,
+        pct_modelo: 96.2,
+        pct_azar: 70,
+        pct_por_tamano: 96.3
+      },
+      {
+        pct_colegios: 80,
+        colegios: 38411,
+        pct_modelo: 97.5,
+        pct_azar: 80,
+        pct_por_tamano: 98.6
+      },
+      {
+        pct_colegios: 90,
+        colegios: 43212,
+        pct_modelo: 98.2,
+        pct_azar: 90,
+        pct_por_tamano: 99.6
+      },
+      {
+        pct_colegios: 100,
+        colegios: 48013,
+        pct_modelo: 100,
+        pct_azar: 100,
+        pct_por_tamano: 100
+      }
+    ]
+  },
+  inicio: ISODate('2026-11-29T19:06:36.895Z'),
+  fin: ISODate('2026-11-29T19:06:39.632Z')
+}
+colegios: 48013

@@ -1,0 +1,20 @@
+2026/11/29 19:27:07 [api] GET /api/cluster 401 0.0ms id=ea9a29a56080
+2026/11/29 19:27:07 [api] POST /api/auth/login 200 15.0ms id=fb05f33bd75e
+2026/11/29 19:27:07 [api] GET /api/cluster 200 0.4ms id=ad0fd4307557
+2026/11/29 19:27:07 [ws] admin conectado
+2026/11/29 19:27:07 [api] POST /api/entrenamientos 202 1.0ms id=45f8eb9a983f
+2026/11/29 19:27:07 [entrenamiento] riesgo-sharding-20261129-192707 iniciado por admin (400 árboles, modo sharding, petición id=45f8eb9a983f)
+2026/11/29 19:27:08 [cluster] riesgo-sharding-20261129-192707 | nodo3:9100: leyendo respuesta de nodo3:9100: EOF
+2026/11/29 19:27:09 [cluster] riesgo-sharding-20261129-192707 | 100 árboles reasignados a 3 nodos
+2026/11/29 19:27:12 [cluster] nodo3:9100 dejó de responder
+2026/11/29 19:27:14 [entrenamiento] riesgo-sharding-20261129-192707 completado en 2.5 s: F1 macro 0.498, exactitud balanceada 0.609, 48013 colegios
+2026/11/29 19:27:14 [api] GET /api/entrenamientos/riesgo-sharding-20261129-192707 200 0.7ms id=4ff9d10c5eb9
+2026/11/29 19:27:15 [api] GET /api/impacto 200 0.1ms id=9afef29dca69
+2026/11/29 19:27:15 [api] GET /api/variables 200 0.1ms id=6b647a1fb0a1
+2026/11/29 19:27:15 [api] POST /api/predicciones 200 1.9ms id=20083c890dae
+2026/11/29 19:27:15 [api] POST /api/predicciones 200 0.3ms id=94d68f087e34
+2026/11/29 19:27:15 [api] GET /api/colegios 200 1.2ms id=84170726298d
+2026/11/29 19:27:15 [api] GET /api/colegios 200 0.2ms id=2db650b383eb
+2026/11/29 19:27:15 [api] GET /api/colegios/1147537 200 1.0ms id=6a4e8a5f9e7d
+2026/11/29 19:27:15 [api] GET /api/logs 200 1.3ms id=a50f1523432a
+2026/11/29 19:27:15 [cluster] nodo3:9100 volvió a responder
