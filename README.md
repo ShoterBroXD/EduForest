@@ -10,9 +10,19 @@ El retiro escolar en secundaria pasó de 0.17% en 2021 a 1.40% en 2023, y en los
 
 > ¿Es posible, usando solo datos abiertos del SIAGIE y un Random Forest entrenado de forma concurrente en Go, identificar con un año de anticipación los grupos de estudiantes y colegios con mayor riesgo de retiro escolar y bajo logro, para que las UGEL prioricen sus intervenciones?
 
-El sistema carga y limpia los datos de forma concurrente y entrena dos clasificadores de tres clases (**nivel de logro** y **riesgo de deserción**) en un **clúster de nodos que se comunican por TCP**. Un coordinador expone una **API REST y WebSocket** con JWT y Swagger, guarda los resultados en **MongoDB**, usa **Redis** como caché y entrega el riesgo estimado de más de 48 mil colegios. Todo se levanta con **Docker Compose**.
+El sistema carga y limpia los datos de forma concurrente y entrena dos clasificadores de tres clases (**nivel de logro** y **riesgo de deserción**) en un **clúster de nodos que se comunican por TCP**. Un coordinador expone una **API REST y WebSocket** con JWT y Swagger, guarda los resultados en **MongoDB**, usa **Redis** como caché y entrega el riesgo estimado de más de 48 mil colegios. Una **aplicación web en React** muestra a qué colegios ir primero, permite simular un grupo de estudiantes, entrenar el modelo viendo el avance en vivo y vigilar el clúster. Todo se levanta con **Docker Compose**.
 
 ## Resultados principales
+
+**Impacto social (TB2):** el modelo ordena los 48,013 colegios de 2024 por alumnos que se espera estén en riesgo alto. 2024 no se usó para entrenar.
+
+| Si la UGEL visita primero el... | Con el ranking de EduForest llega a | Visitando primero los más grandes | Al azar |
+|---|---|---|---|
+| 1% de los colegios (480) | 25.7% de los alumnos en riesgo alto | 7.7% | 1% |
+| 10% de los colegios (4,802) | **67.0%** | 32.9% | 10% |
+| 20% de los colegios (9,603) | 81.6% | 52.5% | 20% |
+
+En 2024 hubo 72,562 alumnos en grupos con riesgo alto de retiro. Con la misma cantidad de visitas, el ranking llega al doble de esos alumnos que el criterio de ir primero a los colegios grandes.
 
 **Entrenamiento distribuido (PC4):** 100 árboles, nodos de 4 núcleos cada uno.
 
@@ -45,16 +55,19 @@ El modelo de riesgo identifica los grupos en riesgo alto **7.6 veces mejor que u
 
 ## Arquitectura
 
-![Arquitectura](docs/PC4/figuras/fig_arquitectura_pc4.png)
+![Arquitectura](docs/TB2/figuras/fig_arquitectura_tb2.png)
 
 | Componente | Responsabilidad |
 |---|---|
+| **Interfaz web** (`frontend/` y `cmd/web`) | SPA en React servida por un servidor en Go que reenvía `/api`, `/ws` y `/swagger` a la API y agrega el `X-Request-ID` |
 | **API coordinador** (`cmd/api`) | Carga y discretiza los datos, reparte fragmentos y árboles a los nodos (fan-out), junta el bosque (fan-in), suma los votos al predecir y atiende la API |
 | **Nodos ML** (`cmd/node`) | Guardan su fragmento, construyen sus árboles con un worker pool y votan con ellos |
 | **MongoDB** | Entrenamientos, métricas de los nodos, riesgo por colegio, usuarios y logs |
 | **Redis** | Caché de predicciones, ranking de colegios precalculado y estado del clúster |
 
-La topología es en **estrella**: los nodos solo hablan con el coordinador por TCP, con mensajes JSON (`PING`, `LOAD`, `TRAIN`, `PREDICT`, `PROGRESS`, `RESULT`). Docker Compose separa dos redes: `cluster` (API y nodos) y `datos` (API, MongoDB y Redis).
+La topología es en **estrella**: los nodos solo hablan con el coordinador por TCP, con mensajes JSON (`PING`, `LOAD`, `TRAIN`, `PREDICT`, `PROGRESS`, `RESULT`). Docker Compose separa tres redes: `web` (interfaz y API), `cluster` (API y nodos) y `datos` (API, MongoDB y Redis).
+
+Cómo se integra la API con el clúster, con diagramas de secuencia, en [`docs/TB2/README.md`](docs/TB2/README.md).
 
 La unidad de trabajo es el **árbol**: cada uno tiene su propia semilla según su número, así que el mismo árbol sale igual en cualquier worker o nodo. Eso permite reconstruir en otro nodo los árboles de un nodo caído.
 
@@ -73,9 +86,22 @@ La unidad de trabajo es el **árbol**: cada uno tiene su propia semilla según s
 | Hub de WebSocket con canales | Difusión de eventos en tiempo real sin mutex |
 | Particionado sin bloqueo | `Trees[i]`, reportes por nodo y predicción en lote |
 
+## Aplicación web
+
+Disponible en **http://localhost:3000** (usuario `admin`, clave `admin123` por defecto).
+
+| Módulo | Qué muestra |
+|---|---|
+| Login | Inicio de sesión con JWT; la sesión dura lo que la pestaña |
+| Inicio | A qué colegios ir primero: curva de alumnos en riesgo alcanzados según cuántos colegios visite la UGEL, comparada con ir a los más grandes o al azar |
+| Colegios | Ranking y búsqueda por nombre o código modular, con la ficha de cada colegio: predicción contra lo que pasó en 2024 |
+| Simulador | Formulario con las 15 variables; los nodos votan y se ve si respondió el clúster o Redis |
+| Entrenamiento | Parámetros del bosque desde la interfaz, avance de cada nodo en vivo por WebSocket, métricas, matriz de confusión e historial |
+| Clúster (admin) | CPU, latencia, memoria y goroutines de cada nodo en tiempo real, logs del sistema, peticiones por ruta y usuarios |
+
 ## API
 
-Swagger en **http://localhost:8080/swagger/** (usuario `admin`, clave `admin123` por defecto).
+Swagger en **http://localhost:8080/swagger/** o a través de la interfaz en http://localhost:3000/swagger/.
 
 | Método | Ruta | Descripción |
 |---|---|---|
@@ -86,6 +112,10 @@ Swagger en **http://localhost:8080/swagger/** (usuario `admin`, clave `admin123`
 | POST | `/api/predicciones` | Clasifica un grupo de estudiantes con la votación de los nodos |
 | GET | `/api/colegios` | Ranking de colegios con más alumnos en riesgo alto |
 | GET | `/api/colegios/{codmod}` | Riesgo estimado de un colegio |
+| GET | `/api/colegios/buscar?q=` | Busca colegios por nombre o código modular |
+| GET | `/api/impacto` | Alumnos en riesgo alcanzados según el porcentaje de colegios visitados |
+| GET | `/api/variables` | Rangos de las 15 variables para el simulador |
+| GET | `/api/logs` | Logs del sistema (solo admin) |
 | GET | `/ws?token=<jwt>` | Eventos en tiempo real: progreso del entrenamiento, estado del clúster y logs |
 
 La lista completa está en [`go/internal/api/openapi.yaml`](go/internal/api/openapi.yaml) y la colección de Postman en [`postman/EduForest.postman_collection.json`](postman/EduForest.postman_collection.json).
@@ -116,15 +146,22 @@ data/siagie/siagie_matricula_2024.csv
 **Requisitos:** Docker Desktop y los CSV en `data/siagie/`. Desde la raíz del repositorio:
 
 ```bash
-docker compose up --build -d                     # API, 4 nodos, MongoDB y Redis
+docker compose up --build -d                     # interfaz, API, 4 nodos, MongoDB y Redis
 docker compose ps                                # estado de los contenedores
-docker compose logs -f api nodo1                 # logs en vivo
+docker compose logs -f ui api nodo1              # logs en vivo
 docker compose stop nodo3                        # simula la caída de un nodo
 docker compose --profile bench run --rm bench    # benchmark sharding vs replicado
 docker compose down                              # apaga todo (los datos de Mongo se conservan)
 ```
 
-Luego abre http://localhost:8080/swagger/, inicia sesión y lanza `POST /api/entrenamientos`.
+Luego abre http://localhost:3000, inicia sesión y entrena el modelo desde **Entrenamiento**. La primera vez no hay ranking hasta terminar un entrenamiento.
+
+Para la prueba de punta a punta, con el sistema levantado y desde `go/`:
+
+```bash
+go run ./cmd/e2e                  # 17 pasos de UI a nodos, con evidencia en evidencias/e2e/
+go run ./cmd/e2e -caida nodo3     # además apaga nodo3 a mitad del entrenamiento
+```
 
 Variables que se pueden cambiar con un archivo `.env`: `JWT_SECRET`, `ADMIN_USER`, `ADMIN_PASSWORD` y `NODE_CPUS` (núcleos por nodo, 4 por defecto).
 
@@ -146,7 +183,15 @@ go run ./cmd/api                                                     # API en :8
 go run ./cmd/clusterbench -nodes localhost:9101,localhost:9102       # benchmark del clúster
 ```
 
-La API toma su configuración de variables de entorno: `NODES`, `MONGO_URI`, `REDIS_ADDR`, `DATA_DIR`, `MODELS_DIR`, `JWT_SECRET` y `ADMIN_PASSWORD`.
+La API toma su configuración de variables de entorno: `NODES`, `MONGO_URI`, `REDIS_ADDR`, `DATA_DIR`, `MODELS_DIR`, `JWT_SECRET`, `ADMIN_PASSWORD` y `CORS_ORIGIN`.
+
+Para la interfaz, con Node.js 20 o superior, desde `frontend/`:
+
+```bash
+npm install
+npm run dev        # http://localhost:5173, reenvía /api y /ws a la API en :8080
+npm run build      # genera frontend/dist, que sirve go run ./cmd/web en :3000
+```
 
 Desde la raíz del repositorio, para regenerar los gráficos:
 
@@ -158,8 +203,12 @@ python scripts/graficos_cluster.py         # sharding vs replicado (PC4)
 ## Estructura del repositorio
 
 ```
+frontend/              SPA en React con Vite: páginas, gráficos y conexión WebSocket
+  Dockerfile           imagen de la interfaz: compila la SPA y el servidor web en Go
 go/
   cmd/api/             coordinador: API REST, WebSocket y Swagger
+  cmd/web/             servidor web de la interfaz: archivos estáticos, CSP y proxy a la API
+  cmd/e2e/             prueba de punta a punta con evidencia por componente
   cmd/node/            nodo de cómputo del clúster
   cmd/clusterbench/    benchmark sharding vs replicado
   cmd/eduforest/       entrenamiento en un solo proceso, bench y barrido de workers
@@ -171,18 +220,18 @@ go/
   internal/dataset/    lectura de CSV (pipeline), limpieza y variables
   internal/metrics/    matriz de confusión, recall, F1 macro, exactitud balanceada
   internal/bench/      media recortada, speedup, eficiencia y punto de equilibrio
-  Dockerfile           imagen multi-stage con los tres binarios
-docker-compose.yml     API, 4 nodos, MongoDB, Redis y benchmark
+  Dockerfile           imagen multi-stage con api, node y clusterbench
+docker-compose.yml     interfaz, API, 4 nodos, MongoDB, Redis y benchmark
 postman/               colección de pruebas de la API
 notebooks/             análisis exploratorio (EDA)
 scripts/               gráficos de escalabilidad y del clúster
-docs/PC3/, docs/PC4/   diagramas y figuras de los informes
+docs/PC3/, docs/PC4/, docs/TB2/   diagramas y figuras de los informes
 results/               métricas, bench, sweep y benchmark del clúster
 ```
 
 ## Pruebas
 
-27 pruebas automatizadas, ejecutadas con el detector de carreras de Go. Entre otras cosas, comprueban que:
+31 pruebas automatizadas, ejecutadas con el detector de carreras de Go, más la prueba de punta a punta. Entre otras cosas, comprueban que:
 
 - La carga concurrente devuelve exactamente los mismos registros que la secuencial.
 - El bosque entrenado con 1, 2, 3 u 8 workers es idéntico, y también con 3 nodos en modo replicado.
@@ -190,6 +239,8 @@ results/               métricas, bench, sweep y benchmark del clúster
 - Si un nodo corta la conexión al entrenar, sus árboles se reasignan y el bosque sale completo.
 - Sin token, con token falso o con clave incorrecta la API responde 401, y un analista no puede entrenar (403).
 - Una predicción responde en menos de 100 ms, primero votada por los nodos y luego desde la caché.
+- CORS rechaza otros orígenes y después de 10 intentos fallidos de login la API responde 429.
+- El `X-Request-ID` de una consulta llega a los nodos para seguirla en sus logs.
 
 `TestRedis` corre solo si se define `REDIS_TEST_ADDR` (por ejemplo `localhost:6379`).
 
@@ -207,7 +258,7 @@ Las tareas se siguen en el [tablero Kanban del proyecto](https://github.com/user
 
 - [x] **PC3:** carga concurrente, limpieza, Random Forest concurrente, pruebas y benchmarks
 - [x] **PC4:** clúster de nodos por TCP (sharding y replicado), API REST/WebSocket con Swagger y JWT, MongoDB y Redis, Docker Compose
-- [ ] **TB2:** aplicación web (SPA) con el riesgo por colegio, informe final y video
+- [x] **TB2:** aplicación web en React, políticas de seguridad, impacto social, prueba de punta a punta, informe final y video
 
 ## Integrantes
 
