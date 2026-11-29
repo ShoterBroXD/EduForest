@@ -1,0 +1,11 @@
+# Contexto del servicio "ui": solo hace falta frontend/ y go/.
+.git
+data
+models
+results
+docs
+scripts
+**/node_modules
+frontend/dist
+*.csv
+*.gob
