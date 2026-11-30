@@ -1,0 +1,9 @@
+2026/11/30 00:31:44 [web] GET / 3.6ms
+2026/11/30 00:31:44 [web] GET /api/salud 1.5ms id=67d849dd57db
+2026/11/30 00:31:44 [web] GET /api/logs 2.1ms id=dc1c2db881b7
+2026/11/30 00:31:47 [web] GET /api/logs 7.7ms id=4e0259cd78ef
+2026/11/30 00:31:58 [web] GET /api/logs 2.8ms id=ba41ccf24fe2
+2026/11/30 00:31:58 [web] GET /api/logs 3.2ms id=d0370fc5afb6
+2026/11/30 00:31:59 [web] POST /api/predicciones 10.9ms id=a512ccd26552
+2026/11/30 00:31:59 [web] POST /api/predicciones 1.2ms id=f0966b7d729f
+2026/11/30 00:32:00 [web] GET /api/logs 2.5ms id=bc82ad293491

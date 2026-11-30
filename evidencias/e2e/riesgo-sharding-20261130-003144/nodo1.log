@@ -1,0 +1,4 @@
+2026/11/30 00:31:46 [nodo1] fragmento riesgo-sharding-20261130-003144-s0 cargado: 257736 filas
+2026/11/30 00:31:46 [nodo1] entrenando 134 árboles del modelo riesgo-sharding-20261130-003144 sobre 257736 filas
+2026/11/30 00:31:51 [nodo1] 134 árboles del modelo riesgo-sharding-20261130-003144 listos en 4818 ms
+2026/11/30 00:31:59 [nodo1] PREDICT id=a512ccd26552 modelo riesgo-sharding-20261130-003144: 1 fila(s), 134 árboles votaron

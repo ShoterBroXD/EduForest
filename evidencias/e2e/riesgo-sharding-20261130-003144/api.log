@@ -1,0 +1,23 @@
+2026/11/30 00:31:44 [api] GET /api/cluster 401 0.9ms id=38357de41627
+2026/11/30 00:31:44 [api] POST /api/auth/login 200 17.2ms id=655f86b9e211
+2026/11/30 00:31:44 [api] GET /api/cluster 200 0.6ms id=1ac7ddd74ece
+2026/11/30 00:31:44 [ws] admin conectado
+2026/11/30 00:31:44 [api] POST /api/entrenamientos 202 3.1ms id=503bc0564c66
+2026/11/30 00:31:44 [entrenamiento] riesgo-sharding-20261130-003144 iniciado por admin (400 árboles, modo sharding, petición id=503bc0564c66)
+2026/11/30 00:31:44 [api] GET /api/logs 200 1.6ms id=dc1c2db881b7
+2026/11/30 00:31:47 [cluster] nodo3:9100 dejó de responder
+2026/11/30 00:31:47 [api] GET /api/logs 200 6.5ms id=4e0259cd78ef
+2026/11/30 00:31:58 [entrenamiento] riesgo-sharding-20261130-003144 completado en 7.6 s: F1 macro 0.499, exactitud balanceada 0.611, 48013 colegios
+2026/11/30 00:31:58 [api] GET /api/entrenamientos/riesgo-sharding-20261130-003144 200 0.8ms id=34d6dca04950
+2026/11/30 00:31:58 [api] GET /api/logs 200 2.1ms id=ba41ccf24fe2
+2026/11/30 00:31:58 [api] GET /api/logs 200 2.4ms id=d0370fc5afb6
+2026/11/30 00:31:59 [api] GET /api/impacto 200 0.2ms id=aedd2e8728dd
+2026/11/30 00:31:59 [api] GET /api/variables 200 0.3ms id=f695c5b83edf
+2026/11/30 00:31:59 [api] POST /api/predicciones 200 9.0ms id=a512ccd26552
+2026/11/30 00:31:59 [api] POST /api/predicciones 200 0.5ms id=f0966b7d729f
+2026/11/30 00:31:59 [api] GET /api/colegios 200 5.5ms id=e5265ef57ef2
+2026/11/30 00:31:59 [api] GET /api/colegios 200 1.3ms id=a873e2fb5adc
+2026/11/30 00:31:59 [api] GET /api/colegios/1147537 200 4.4ms id=4a49498ac509
+2026/11/30 00:31:59 [api] GET /api/logs 200 4.0ms id=816439c9b17a
+2026/11/30 00:32:00 [cluster] nodo3:9100 volvió a responder
+2026/11/30 00:32:00 [api] GET /api/logs 200 1.9ms id=bc82ad293491
